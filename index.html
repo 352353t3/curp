@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Generador de CURP</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #f7f7f7;
+  }
+  h1 {
+    color: #004080;
+    text-align: center;
+  }
+  label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+  }
+  input[type="text"], input[type="date"], select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+    box-sizing: border-box;
+  }
+  button {
+    margin-top: 20px;
+    padding: 12px;
+    width: 100%;
+    background-color: #004080;
+    border: none;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button:hover {
+    background-color: #003366;
+  }
+  #resultado {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: white;
+    border: 1px solid #004080;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h1>Generador de CURP</h1>
+
+<form id="curpForm">
+  <label for="nombre">Nombre(s):</label>
+  <input type="text" id="nombre" required />
+
+  <label for="apellidoPaterno">Apellido Paterno:</label>
+  <input type="text" id="apellidoPaterno" required />
+
+  <label for="apellidoMaterno">Apellido Materno:</label>
+  <input type="text" id="apellidoMaterno" />
+
+  <label for="fechaNacimiento">Fecha de Nacimiento:</label>
+  <input type="date" id="fechaNacimiento" required max="2025-09-07" />
+
+  <label for="sexo">Sexo:</label>
+  <select id="sexo" required>
+    <option value="">Seleccione</option>
+    <option value="H">Hombre</option>
+    <option value="M">Mujer</option>
+  </select>
+
+  <label for="estado">Estado de nacimiento:</label>
+  <select id="estado" required>
+    <option value="">Seleccione</option>
+    <option value="AS">Aguascalientes</option>
+    <option value="BC">Baja California</option>
+    <option value="BS">Baja California Sur</option>
+    <option value="CC">Campeche</option>
+    <option value="CS">Chiapas</option>
+    <option value="CH">Chihuahua</option>
+    <option value="CL">Coahuila</option>
+    <option value="CM">Colima</option>
+    <option value="DF">Ciudad de México</option>
+    <option value="DG">Durango</option>
+    <option value="GT">Guanajuato</option>
+    <option value="GR">Guerrero</option>
+    <option value="HG">Hidalgo</option>
+    <option value="JC">Jalisco</option>
+    <option value="MC">México</option>
+    <option value="MN">Michoacán</option>
+    <option value="MS">Morelos</option>
+    <option value="NT">Nayarit</option>
+    <option value="NL">Nuevo León</option>
+    <option value="OC">Oaxaca</option>
+    <option value="PL">Puebla</option>
+    <option value="QT">Querétaro</option>
+    <option value="QR">Quintana Roo</option>
+    <option value="SP">San Luis Potosí</option>
+    <option value="SL">Sinaloa</option>
+    <option value="SR">Sonora</option>
+    <option value="TC">Tabasco</option>
+    <option value="TS">Tamaulipas</option>
+    <option value="TL">Tlaxcala</option>
+    <option value="VZ">Veracruz</option>
+    <option value="YN">Yucatán</option>
+    <option value="ZS">Zacatecas</option>
+    <option value="NE">Nacido en el Extranjero</option>
+  </select>
+
+  <button type="submit">Generar CURP</button>
+</form>
+
+<div id="resultado"></div>
+
+<script>
+  function eliminarTildes(str) {
+    var map = {'Á':'A','É':'E','Í':'I','Ó':'O','Ú':'U','Ü':'U'};
+    return str.replace(/[ÁÉÍÓÚÜ]/g, function(m) { return map[m]; });
+  }
+
+  function primeraVocal(str) {
+    for (let i = 1; i < str.length; i++) {
+      if ('AEIOU'.includes(str[i])) {
+        return str[i];
+      }
+    }
+    return 'X';
+  }
+
+  function primeraConsonanteInterior(str) {
+    for (let i = 1; i < str.length; i++) {
+      if (!'AEIOU'.includes(str[i]) && /[A-Z]/.test(str[i])) {
+        return str[i];
+      }
+    }
+    return 'X';
+  }
+
+  function limpiarTexto(texto) {
+    return eliminarTildes(texto.trim().toUpperCase()).replace(/[^A-ZÑ\s]/g, "");
+  }
+
+  document.getElementById('curpForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const nombre = limpiarTexto(document.getElementById('nombre').value);
+    const apellidoPaterno = limpiarTexto(document.getElementById('apellidoPaterno').value);
+    const apellidoMaterno = limpiarTexto(document.getElementById('apellidoMaterno').value || "");
+    const fechaNacimiento = new Date(document.getElementById('fechaNacimiento').value);
+    const sexo = document.getElementById('sexo').value;
+    const estado = document.getElementById('estado').value;
+
+    if (!nombre || !apellidoPaterno || !fechaNacimiento || !sexo || !estado) {
+      alert('Por favor, complete todos los campos obligatorios.');
+      return;
+    }
+
+    // CURP parte 1: Primera letra y primera vocal interna del apellido paterno
+    const letra1 = apellidoPaterno.charAt(0);
+    const vocalInterna = primeraVocal(apellidoPaterno);
+
+    // CURP parte 2: Primera letra del apellido materno o X si no tiene
+    const letra3 = apellidoMaterno ? apellidoMaterno.charAt(0) : 'X';
+
+    // CURP parte 3: Primera letra del nombre (considerar excepciones como "JOSE" o "MARIA" - aquí simple)
+    const letra4 = nombre.charAt(0);
+
+    // Fecha nacimiento en formato AA/MM/DD
+    const anio = fechaNacimiento.getFullYear().toString().slice(-2);
+    let mes = (fechaNacimiento.getMonth() +1).toString();
+    if (mes.length < 2) mes = '0' + mes;
+    let dia = fechaNacimiento.getDate().toString();
+    if (dia.length < 2) dia = '0' + dia;
+    const fecha = anio + mes + dia;
+
+    // CURP parte 4: Sexo (H o M)
+    const sexoCurp = sexo;
+
+    // CURP parte 5: Estado de nacimiento (código)
+    const entidad = estado;
+
+    // CURP parte 6-8: Primera consonante interna del apellido paterno, materno y nombre
+    const cons1 = primeraConsonanteInterior(apellidoPaterno);
+    const cons2 = primeraConsonanteInterior(apellidoMaterno || "X");
+    const cons3 = primeraConsonanteInterior(nombre);
+
+    // CURP parte 9: Homoclave y dígito verificador (generados manualmente simplificados aquí)
+    // En un generador real, hay reglas complejas para esto. Aquí se pone "00" simplificado
+    const homoclave = '00';
+
+    const curp = letra1 + vocalInterna + letra3 + letra4 + fecha + sexoCurp + entidad + cons1 + cons2 + cons3 + homoclave;
+
+    document.getElementById('resultado').textContent = "CURP Generada: " + curp;
+  });
+</script>
+
+</body>
+</html>
