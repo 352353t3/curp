@@ -195,10 +195,16 @@
 
     const curp = letra1 + vocalInterna + letra3 + letra4 + fecha + sexoCurp + entidad + cons1 + cons2 + cons3 + homoclave;
 
-    document.getElementById('resultado').textContent = "CURP Generada: " + curp;
+    // Ocultar el formulario
+    document.getElementById('curpForm').style.display = 'none';
+    // Mostrar el resultado
+    const resultadoDiv = document.getElementById('resultado');
+    resultadoDiv.textContent = "CURP Generada: " + curp;
+    resultadoDiv.style.display = 'block';
   });
 </script>
 
 </body>
 </html>
+
 
